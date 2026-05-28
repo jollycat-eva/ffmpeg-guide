@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FFmpeg 小白友好版指南 — 复制粘贴就能用</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #2c3e50;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 48px 56px 80px;
+  }
+
+  /* 顶部封面 */
+  .cover {
+    background: linear-gradient(135deg, #f8fbff 0%, #fdf6ec 100%);
+    border: 1px solid #e8eef5;
+    border-radius: 14px;
+    padding: 40px 44px;
+    margin-bottom: 40px;
+  }
+  .cover h1 {
+    font-size: 30px;
+    margin: 0 0 12px;
+    color: #1a3a5c;
+    letter-spacing: -0.5px;
+  }
+  .cover .subtitle {
+    color: #6b7c93;
+    font-size: 16px;
+    margin: 0 0 20px;
+  }
+  .cover .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    display: inline-block;
+    background: #ffffff;
+    border: 1px solid #d6e2ee;
+    color: #4a6789;
+    padding: 4px 12px;
+    border-radius: 14px;
+    font-size: 13px;
+  }
+
+  /* 章节标题 */
+  h2 {
+    font-size: 22px;
+    color: #1a3a5c;
+    margin: 48px 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e8eef5;
+  }
+  h2 .num {
+    display: inline-block;
+    background: #4a90e2;
+    color: #fff;
+    font-size: 14px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    margin-right: 10px;
+    vertical-align: middle;
+    font-weight: normal;
+  }
+  h3 {
+    font-size: 17px;
+    color: #2c4f73;
+    margin: 28px 0 10px;
+  }
+  h4 {
+    font-size: 15px;
+    color: #3a5a7c;
+    margin: 18px 0 8px;
+  }
+
+  p { margin: 8px 0; }
+
+  /* 章节首句"开口体检" */
+  .tldr {
+    background: #f4f8fc;
+    border-left: 4px solid #4a90e2;
+    padding: 12px 16px;
+    margin: 12px 0 20px;
+    border-radius: 0 6px 6px 0;
+    color: #3a5a7c;
+    font-size: 14px;
+  }
+  .tldr b { color: #1a3a5c; }
+
+  /* 命令块 */
+  pre {
+    background: #f7f9fc;
+    border: 1px solid #e3eaf2;
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: "SF Mono", Menlo, Consolas, "Courier New", monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #2c3e50;
+    margin: 12px 0;
+  }
+  pre .comment { color: #8a9bad; }
+  code {
+    background: #f4f6fa;
+    border: 1px solid #e3eaf2;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: #c0392b;
+  }
+  pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* 占位符高亮 */
+  .placeholder {
+    background: #fef4e0;
+    color: #b8763a;
+    padding: 0 4px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+
+  /* 提示框 */
+  .tip, .warn, .note, .step {
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  .tip {
+    background: #f0f9f4;
+    border-left: 4px solid #5cb678;
+    color: #2d6a4f;
+  }
+  .tip b { color: #1d5a3f; }
+  .warn {
+    background: #fff7ec;
+    border-left: 4px solid #f5a623;
+    color: #8a5a1f;
+  }
+  .warn b { color: #6b4416; }
+  .note {
+    background: #f4f8fc;
+    border-left: 4px solid #4a90e2;
+    color: #3a5a7c;
+  }
+  .note b { color: #1a3a5c; }
+  .step {
+    background: #fbf6ff;
+    border-left: 4px solid #9b6dd1;
+    color: #5d3d8a;
+  }
+  .step b { color: #4a2d6e; }
+
+  /* 人话翻译 */
+  mark {
+    background: #fff8d6;
+    color: #8a6d1c;
+    padding: 0 4px;
+    border-radius: 3px;
+    font-style: normal;
+  }
+
+  /* 表格 */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e8eef5;
+  }
+  th {
+    background: #f7f9fc;
+    color: #1a3a5c;
+    font-weight: 600;
+    border-bottom: 2px solid #d6e2ee;
+  }
+  tr:hover td { background: #fafbfd; }
+
+  /* 列表 */
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+
+  /* 步骤数字 */
+  .stepnum {
+    display: inline-block;
+    width: 22px; height: 22px;
+    background: #4a90e2;
+    color: #fff;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 22px;
+    font-size: 12px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  /* 目录 */
+  .toc {
+    background: #fafbfd;
+    border: 1px solid #e8eef5;
+    border-radius: 10px;
+    padding: 18px 24px;
+    margin: 24px 0 36px;
+  }
+  .toc h3 {
+    margin: 0 0 12px;
+    color: #1a3a5c;
+    font-size: 16px;
+  }
+  .toc ol {
+    margin: 0;
+    padding-left: 22px;
+    columns: 2;
+    column-gap: 32px;
+    font-size: 14px;
+  }
+  .toc a { color: #4a6789; text-decoration: none; }
+  .toc a:hover { color: #4a90e2; }
+
+  /* 速查卡 */
+  .cheatsheet {
+    background: linear-gradient(135deg, #fdf9ee 0%, #f4f8fc 100%);
+    border: 2px solid #f0d8a8;
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 24px 0;
+  }
+  .cheatsheet h3 {
+    margin-top: 0;
+    color: #8a5a1f;
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px dashed #e3eaf2;
+    margin: 32px 0;
+  }
+
+  /* 打印优化 — 遵循 A4 PDF 打印规范 */
+  @media print {
+    @page { size: A4; margin: 13mm 15mm; }
+
+    body { font-size: 11.5px; line-height: 1.65; }
+    .container { padding: 0; max-width: 100%; }
+
+    /* 封面与目录独占一页 */
+    .cover { break-after: page; page-break-after: always; }
+    .toc   { break-after: page; page-break-after: always; }
+
+    /* 章节 h2 强制换页 + 标题不悬页底 */
+    h2 {
+      break-before: page; page-break-before: always;
+      break-after: avoid; page-break-after: avoid;
+      break-inside: avoid; page-break-inside: avoid;
+      margin-top: 0;
+    }
+    /* 第 0 章紧接目录页，不再多翻一页 */
+    h2#sec0 { break-before: auto; page-break-before: auto; }
+
+    h3, h4 {
+      break-after: avoid; page-break-after: avoid;
+      break-inside: avoid; page-break-inside: avoid;
+    }
+
+    /* 原子块：禁止跨页 */
+    pre, .tip, .warn, .note, .step,
+    .cheatsheet {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+
+    /* 表格：行级 avoid，表头每页重复 */
+    table { break-inside: auto; font-size: 11px; }
+    thead { display: table-header-group; }
+    tbody tr { break-inside: avoid; page-break-inside: avoid; }
+
+    /* 速查卡独占一页 */
+    .cheatsheet { break-before: page; page-break-before: always; }
+
+    /* 链接打印不要下划线，但保留蓝色文字 */
+    a { color: #1a3a5c; text-decoration: none; }
+
+    /* 紧凑化间距 */
+    h2 { font-size: 19px; padding-bottom: 8px; }
+    h3 { font-size: 15px; }
+    pre { font-size: 12px; padding: 10px 12px; }
+    th, td { padding: 7px 10px; }
+
+    /* 隐藏屏幕专属元素（如有） */
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- 封面 -->
+<div class="cover">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+    <span style="background:#fff5e6; color:#b8763a; border:1px solid #f0d8a8; padding:3px 12px; border-radius:12px; font-size:12px;">致商家｜操作教程</span>
+    <span style="color:#8a9bad; font-size:12px;">更新日期：2026-05-28</span>
+  </div>
+  <h1>FFmpeg 视频处理指南（小白版）</h1>
+  <p class="subtitle">复制粘贴就能用 · 不用懂技术 · 5 分钟搞定视频转格式 / 压缩 / 截片段</p>
+  <div class="badges">
+    <span class="badge">适合：从未用过命令行的人</span>
+    <span class="badge">支持 macOS + Windows</span>
+    <span class="badge">含网络问题解决方案</span>
+  </div>
+  <p style="margin-top:22px; color:#6b7c93; font-size:13px; line-height:1.7;">
+    本指南为<b>视频处理工具 FFmpeg 的零基础上手教程</b>，适用于商家在直播开播前后处理素材视频（转格式、压缩、截取片段）的场景。
+    全文以"复制粘贴 + 替换文件名"的方式组织，无需任何编程基础即可跟着操作。
+  </p>
+</div>
+
+<!-- 目录 -->
+<div class="toc">
+  <h3>📑 目录</h3>
+  <ol>
+    <li><a href="#sec0">写在最前面（必看）</a></li>
+    <li><a href="#sec1">零基础前置：先学这 5 件事</a></li>
+    <li><a href="#sec2">安装 FFmpeg（macOS）</a></li>
+    <li><a href="#sec3">安装 FFmpeg（Windows）</a></li>
+    <li><a href="#sec4">最常用 3 件事（90% 的人只用这章）</a></li>
+    <li><a href="#sec5">进阶：更精细的压缩与切片</a></li>
+    <li><a href="#sec6">翻车自救 FAQ</a></li>
+    <li><a href="#sec7">📋 一页速查卡（可打印）</a></li>
+  </ol>
+</div>
+
+<!-- ============================ -->
+<h2 id="sec0"><span class="num">0</span>写在最前面（必看）</h2>
+
+<div class="tldr">
+  <b>这一章告诉你：</b>FFmpeg 是什么、要不要继续看下去、有没有更简单的替代品。
+</div>
+
+<h3>FFmpeg 是什么？</h3>
+<p>一句话：<b>命令行版的"格式工厂 / 剪映"</b>。
+它不是一个图形界面的软件（没有窗口和按钮），而是你在<mark>黑色窗口里输入一行命令</mark>它就帮你处理视频的工具。</p>
+
+<p>能做的事情包括：</p>
+<ul>
+  <li>视频转格式（比如 .mov 转成 .mp4）</li>
+  <li>视频压缩（把 1GB 的视频压成 100MB）</li>
+  <li>截取视频片段（从第 30 秒截到第 1 分 30 秒）</li>
+  <li>多个视频合并成一个</li>
+</ul>
+
+<h3>这份指南适合谁？</h3>
+<table>
+  <tr><th>✅ 适合</th><th>❌ 不太合适</th></tr>
+  <tr>
+    <td>愿意花 10 分钟装一次工具，以后想反复用</td>
+    <td>只想偶尔转一个视频，不想学任何新东西</td>
+  </tr>
+  <tr>
+    <td>有批量视频要处理（一次转 10 个）</td>
+    <td>想要可视化拖拽剪辑、加字幕、加滤镜</td>
+  </tr>
+  <tr>
+    <td>对画质 / 文件大小有具体要求</td>
+    <td>对结果没要求，能播就行</td>
+  </tr>
+</table>
+
+<div class="tip">
+  <b>💡 不想学命令行？这里有更简单的替代品：</b><br>
+  · <b>HandBrake</b>（免费、有界面、点点鼠标就能转码压缩）— <a href="https://handbrake.fr/" target="_blank">handbrake.fr</a><br>
+  · <b>剪映 / 必剪</b>（导出时可以选清晰度和格式，但不能精细控制大小）<br>
+  · <b>格式工厂</b>（Windows 老牌免费转码工具）<br>
+  如果你只是偶尔转一个视频，用上面这些就够了，不用看这份指南。
+</div>
+
+<!-- ============================ -->
+<h2 id="sec1"><span class="num">1</span>零基础前置：先学这 5 件事</h2>
+
+<div class="tldr">
+  <b>这一章告诉你：</b>怎么打开"黑色窗口"、命令怎么粘贴、为什么输入密码看不见。
+  <br><b>看完这章你就有底气装工具了，不会再慌。</b>
+</div>
+
+<h3>1.1 怎么打开 Terminal（黑色窗口）</h3>
+
+<h4>📱 macOS</h4>
+<ol>
+  <li>按住键盘的 <code>⌘ Command</code> + <code>空格</code></li>
+  <li>弹出搜索框，输入 <code>终端</code> 或 <code>Terminal</code></li>
+  <li>回车，黑色（或白色）窗口就打开了</li>
+</ol>
+
+<h4>💻 Windows</h4>
+<ol>
+  <li>按 <code>Win 键</code> + <code>R</code></li>
+  <li>输入 <code>cmd</code>，回车</li>
+  <li>黑色窗口就打开了（这就是"命令提示符"）</li>
+</ol>
+
+<div class="note">
+  <b>📝 小知识：</b>这个窗口在不同地方有不同名字 — Terminal、终端、命令行、CMD、PowerShell、Shell……
+  其实都是<mark>一个意思：让你输命令的窗口</mark>。
+</div>
+
+<h3>1.2 命令怎么"复制粘贴"运行</h3>
+
+<ul>
+  <li>从这份指南<b>选中整行命令</b>（比如 <code>brew install ffmpeg</code>）</li>
+  <li>复制（<code>⌘C</code> 或 <code>Ctrl+C</code>）</li>
+  <li>切到黑色窗口，粘贴（macOS：<code>⌘V</code>；Windows CMD：<b>右键</b> 或 <code>Ctrl+V</code>）</li>
+  <li>按<b>回车</b>，命令开始跑</li>
+</ul>
+
+<div class="warn">
+  <b>⚠️ 注意：</b>命令前面如果有 <code>$</code> 或 <code>%</code> 或 <code>></code>，<mark>不要跟着输</mark>，那是窗口自己显示的提示符。
+  本指南所有命令块都已经去掉提示符，复制整行就行。
+</div>
+
+<h3>1.3 输入密码看不见是正常的（重点 ⭐）</h3>
+
+<p>装东西的时候系统会让你<b>输入开机密码</b>。问题是：</p>
+<div class="warn">
+  <b>⚠️ 你输入密码时，屏幕上不会显示任何字符！没有 <code>***</code>，没有光标移动，看起来像键盘坏了。</b><br>
+  <mark>这是正常的，不是死机！</mark>
+  正常输完密码（盲打），按回车就行。
+</div>
+
+<h3>1.4 怎么把视频文件"喂"给命令</h3>
+
+<p>命令里经常出现 <code>input.mp4</code>，意思是<b>"你要处理的那个视频文件"</b>。怎么把自己的视频名字写进去？</p>
+
+<h4>方法一（推荐）：直接拖文件进 Terminal</h4>
+<ol>
+  <li>把命令粘贴到 Terminal，但<b>不要按回车</b></li>
+  <li>把命令里 <code>input.mp4</code> 那部分删掉</li>
+  <li>找到你的视频文件，<b>用鼠标拖到 Terminal 窗口里</b></li>
+  <li>Terminal 会自动把这个视频的<b>完整路径</b>填进去（包括中文、空格都自动处理好）</li>
+  <li>再按回车</li>
+</ol>
+
+<h4>方法二：手动输入文件名</h4>
+<p>如果视频在<b>当前目录</b>（详见 1.5），直接写文件名就行：</p>
+<pre>ffmpeg -i 我的视频.mov -c copy 输出.mp4</pre>
+
+<div class="warn">
+  <b>⚠️ 文件名带中文或空格时，一定要加双引号！</b><br>
+  对的：<code>ffmpeg -i "我的 视频.mov" -c copy out.mp4</code><br>
+  错的：<code>ffmpeg -i 我的 视频.mov -c copy out.mp4</code>（会报错，命令以为"我的"和"视频.mov"是两个文件）
+</div>
+
+<h3>1.5 怎么切到视频所在的文件夹</h3>
+
+<p>命令默认会在<b>当前目录</b>里找文件、生成输出文件。怎么让"当前目录"变成视频所在的位置？用 <code>cd</code> 命令（change directory，<mark>切目录</mark>）：</p>
+
+<h4>最偷懒做法：</h4>
+<ol>
+  <li>在 Terminal 输 <code>cd </code>（注意 cd 后面有个空格）</li>
+  <li>把<b>视频所在的文件夹</b>拖进 Terminal（拖文件夹，不是拖视频）</li>
+  <li>回车 → 你已经在那个文件夹里了</li>
+  <li>之后命令里直接写文件名（不用写完整路径）</li>
+  <li>输出文件也会出现在这个文件夹里</li>
+</ol>
+
+<pre><span class="comment"># 例子：切到桌面</span>
+cd ~/Desktop
+
+<span class="comment"># 切到下载文件夹</span>
+cd ~/Downloads
+
+<span class="comment"># 看看当前在哪个目录（pwd = print working directory）</span>
+pwd
+
+<span class="comment"># 看看当前目录里有哪些文件</span>
+ls         <span class="comment"># macOS</span>
+dir        <span class="comment"># Windows</span></pre>
+
+<!-- ============================ -->
+<h2 id="sec2"><span class="num">2</span>安装 FFmpeg（macOS）</h2>
+
+<div class="tldr">
+  <b>这一章告诉你：</b>用一行命令装好 FFmpeg。预计耗时 5–15 分钟（取决于网速）。
+</div>
+
+<h3>2.1 推荐方式：用 Homebrew 装</h3>
+<p><mark>Homebrew 是 macOS 的"应用商店命令行版"</mark>，装一次以后什么开发工具都能一行命令搞定。</p>
+
+<h4><span class="stepnum">1</span>装 Homebrew</h4>
+
+<p>把下面这一整行复制粘贴到 Terminal 里，按回车：</p>
+<pre>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</pre>
+
+<div class="step">
+  <b>会发生什么：</b><br>
+  1. 弹出一段说明，让你按<b>回车</b>确认 → 按一下回车<br>
+  2. 让你<b>输入开机密码</b> → 盲打输入密码（屏幕没反应是正常的，见 1.3）→ 回车<br>
+  3. 开始下载安装，需要几分钟，看到 <code>Installation successful!</code> 就成功了
+</div>
+
+<div class="warn">
+  <b>🌐 国内网络装不上怎么办？</b><br>
+  如果命令报错 <code>curl: (28) Failed to connect</code> 或卡住几分钟没反应，是 GitHub 网络问题，
+  改用<b>清华镜像源</b>装：
+<pre>/bin/bash -c "$(curl -fsSL https://mirrors.tuna.tsinghua.edu.cn/help/homebrew/install.sh)"</pre>
+  装完之后，建议把仓库源也切到国内（不切的话以后用 <code>brew install</code> 仍然慢）：
+<pre>git -C "$(brew --repo)" remote set-url origin https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/brew.git
+git -C "$(brew --repo homebrew/core)" remote set-url origin https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/homebrew-core.git
+brew update</pre>
+</div>
+
+<h4><span class="stepnum">2</span>让系统认识 brew（Apple Silicon 必做 ⭐）</h4>
+
+<p>如果你的 Mac 是 <b>M1/M2/M3/M4 芯片</b>（2020 年 11 月之后的 Mac），装完 Homebrew 之后还要执行下面这两行，<mark>否则下一步会报 <code>brew: command not found</code></mark>：</p>
+
+<pre>echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' &gt;&gt; ~/.zprofile
+eval "$(/opt/homebrew/bin/brew shellenv)"</pre>
+
+<div class="note">
+  <b>📝 怎么判断自己是不是 Apple Silicon？</b><br>
+  点左上角苹果图标 → "关于本机" → 看"芯片"那一行：<br>
+  · 写着 Apple M1/M2/M3/M4 → <b>是</b>，要执行上面两行<br>
+  · 写着 Intel → 不用，直接跳到下一步
+</div>
+
+<h4><span class="stepnum">3</span>用 Homebrew 装 FFmpeg</h4>
+<pre>brew install ffmpeg</pre>
+
+<div class="step">
+  <b>会发生什么：</b>下载 ffmpeg 和它依赖的一堆工具，几分钟。
+  看到 <code>🍺  /opt/homebrew/Cellar/ffmpeg/...</code> 就成功了。
+</div>
+
+<h4><span class="stepnum">4</span>验证安装</h4>
+<pre>ffmpeg -version</pre>
+<p>看到一段以 <code>ffmpeg version 8.x.x</code> 开头的文字 → ✅ <b>安装成功！</b></p>
+<p>如果提示 <code>command not found</code>，先<b>关掉 Terminal 重新打开</b>再试一次。还不行就回去检查 Apple Silicon 那一步是否漏了。</p>
+
+<h3>2.2 备用方式：直接下载现成文件</h3>
+
+<p>如果 Homebrew 实在装不上，可以下载已经编译好的 ffmpeg 文件直接用：</p>
+<ol>
+  <li>访问 <a href="https://evermeet.cx/ffmpeg/" target="_blank">https://evermeet.cx/ffmpeg/</a>（macOS 专用，免费）</li>
+  <li>下载最新的 <code>ffmpeg.zip</code> 和 <code>ffprobe.zip</code></li>
+  <li>解压，得到两个无后缀文件 <code>ffmpeg</code> 和 <code>ffprobe</code></li>
+  <li>把它们放到 <code>/usr/local/bin/</code>（Intel Mac）或 <code>/opt/homebrew/bin/</code>（Apple Silicon）</li>
+  <li>给执行权限：<pre>chmod +x /usr/local/bin/ffmpeg /usr/local/bin/ffprobe</pre></li>
+  <li>第一次打开会被 macOS 拦截（"未知开发者"），右键文件 → "打开" → 确认信任</li>
+  <li>验证：<code>ffmpeg -version</code></li>
+</ol>
+
+<!-- ============================ -->
+<h2 id="sec3"><span class="num">3</span>安装 FFmpeg（Windows）</h2>
+
+<div class="tldr">
+  <b>这一章告诉你：</b>Windows 装 FFmpeg 一共 5 步，跟着做即可。预计 10 分钟。
+</div>
+
+<h3><span class="stepnum">1</span>下载 FFmpeg</h3>
+<ol>
+  <li>访问 <a href="https://www.gyan.dev/ffmpeg/builds/" target="_blank">https://www.gyan.dev/ffmpeg/builds/</a></li>
+  <li>找到 <b>"release builds"</b> 区域</li>
+  <li>下载 <code>ffmpeg-release-essentials.zip</code>（推荐，几十 MB，覆盖 99% 需求）</li>
+</ol>
+
+<div class="note">
+  <b>📝 不知道选哪个版本？</b>就选 <code>essentials.zip</code>，名字里带 essentials 的就对。
+  full 版本是给专业用户的，多几个不常用的编码器，普通人用不到。
+</div>
+
+<h3><span class="stepnum">2</span>解压</h3>
+<ol>
+  <li>右键下载好的 <code>.zip</code> 文件 → 解压（Win10/11 自带解压）</li>
+  <li>得到一个像 <code>ffmpeg-7.x-essentials_build</code> 的文件夹</li>
+  <li><b>把它整个移动到 <code>C:\</code> 根目录</b>（推荐放在显眼的地方），并改名为 <code>ffmpeg</code> 方便记</li>
+  <li>最终路径应该是：<code>C:\ffmpeg\bin\ffmpeg.exe</code> 这样能找到</li>
+</ol>
+
+<h3><span class="stepnum">3</span>把 ffmpeg 加到 PATH（关键步骤）</h3>
+
+<p><mark>PATH 是 Windows "认识"命令的清单</mark>。不加 PATH，你在 CMD 输 <code>ffmpeg</code> 就会提示找不到。</p>
+
+<ol>
+  <li>右键 <b>"此电脑"</b> → <b>"属性"</b></li>
+  <li>左侧点 <b>"高级系统设置"</b></li>
+  <li>弹窗底部点 <b>"环境变量"</b> 按钮</li>
+  <li>在<b>下方</b>"系统变量"区域，找到名为 <code>Path</code> 的那一行（注意是<b>系统变量</b>，不是用户变量）</li>
+  <li>选中 <code>Path</code>，点 <b>"编辑"</b></li>
+  <li>点 <b>"新建"</b>，输入：<code>C:\ffmpeg\bin</code>（注意是 bin 子目录！）</li>
+  <li>一路点 <b>"确定"</b> 关闭所有弹窗</li>
+</ol>
+
+<h3><span class="stepnum">4</span>重启 CMD</h3>
+
+<div class="warn">
+  <b>⚠️ 一定要关掉所有的 CMD 窗口，重新打开一个新的！</b>
+  PATH 变更后，已经打开的窗口不会生效。
+</div>
+
+<h3><span class="stepnum">5</span>验证</h3>
+<p>新开一个 CMD 窗口，输入：</p>
+<pre>ffmpeg -version</pre>
+<p>看到版本号 → ✅ 成功！</p>
+
+<div class="tip">
+  <b>💡 Win10 1809+ / Win11 用户的快速安装法（可选）：</b>
+  如果你电脑装过 <b>winget</b>（Windows 自带的应用商店命令行），可以直接：
+<pre>winget install Gyan.FFmpeg</pre>
+  一条命令搞定，自动配 PATH。装完<b>重启 CMD</b> 验证即可。
+</div>
+
+<!-- ============================ -->
+<h2 id="sec4"><span class="num">4</span>最常用 3 件事（90% 的人只用这章）</h2>
+
+<div class="tldr">
+  <b>这一章告诉你：</b>转格式、压缩、截片段 — 每件事一行命令搞定。
+  装好 FFmpeg 就跳到这里，把命令复制走、把文件名改成自己的就行。
+</div>
+
+<h3>📋 通用准备步骤（每次都做）</h3>
+<ol>
+  <li>把视频<b>放到一个好找的文件夹</b>（比如桌面新建一个 <code>视频</code> 文件夹）</li>
+  <li>打开 Terminal / CMD</li>
+  <li>用 <code>cd</code> + 拖文件夹的方式，<b>切到那个文件夹</b>（见 1.5）</li>
+  <li>之后只需要在命令里写文件名即可</li>
+</ol>
+
+<hr>
+
+<h3>4.1 视频转格式（mov → mp4）</h3>
+
+<p><b>场景：</b>iPhone 拍的视频是 <code>.mov</code>，要发微信/上传 B 站，需要转成 <code>.mp4</code>。</p>
+
+<h4>最快做法（不重新压缩，秒级完成）：</h4>
+<pre>ffmpeg -i <span class="placeholder">input.mov</span> -c copy <span class="placeholder">output.mp4</span></pre>
+
+<p><b>怎么改：</b></p>
+<ul>
+  <li>把 <span class="placeholder">input.mov</span> 改成你的视频文件名（比如 <code>"我的视频.mov"</code>，带空格中文记得加双引号）</li>
+  <li>把 <span class="placeholder">output.mp4</span> 改成你想要的输出文件名（比如 <code>output.mp4</code>）</li>
+</ul>
+
+<p><b>结果：</b>同一个文件夹里多出一个 .mp4，画质和原视频一样。</p>
+
+<h4>iPhone 视频专用（兼容性最好）：</h4>
+<p>iPhone 用的是 HEVC 编码，老电脑/老手机可能播不了。转成 H.264 编码：</p>
+<pre>ffmpeg -i <span class="placeholder">iphone_video.mov</span> -c:v libx264 -crf 23 -preset medium -c:a aac -b:a 128k <span class="placeholder">output.mp4</span></pre>
+
+<hr>
+
+<h3>4.2 压缩视频（变小一半甚至更多）</h3>
+
+<p><b>场景：</b>视频太大发不出去，想压成 1/3 或 1/2 大小，画质能接受就行。</p>
+
+<pre>ffmpeg -i <span class="placeholder">input.mp4</span> -c:v libx264 -crf 28 -preset medium -c:a aac -b:a 128k <span class="placeholder">compressed.mp4</span></pre>
+
+<p><b>关键参数：<code>-crf 28</code></b>（数字越大，文件越小，画质越差）：</p>
+
+<table>
+  <tr><th>CRF 值</th><th>画质</th><th>文件大小</th><th>适合</th></tr>
+  <tr><td>18</td><td>看不出区别</td><td>大</td><td>专业存档</td></tr>
+  <tr><td>23</td><td>很好</td><td>中</td><td>日常用</td></tr>
+  <tr><td><b>28</b></td><td>稍微差点</td><td><b>小</b></td><td><b>发微信/网页（推荐）</b></td></tr>
+  <tr><td>32</td><td>明显糊</td><td>很小</td><td>极限压缩</td></tr>
+</table>
+
+<div class="tip">
+  <b>💡 想压更小？</b>把 <code>-crf 28</code> 改成 <code>-crf 32</code> 即可。
+</div>
+
+<hr>
+
+<h3>4.3 截取视频片段</h3>
+
+<p><b>场景：</b>原视频 30 分钟，只想要中间精彩的 1 分钟。</p>
+
+<h4>从第 30 秒开始，截取 60 秒：</h4>
+<pre>ffmpeg -i <span class="placeholder">input.mp4</span> -ss 30 -t 60 -c copy <span class="placeholder">clip.mp4</span></pre>
+
+<h4>从第 2 分钟开始，截到第 5 分钟：</h4>
+<pre>ffmpeg -i <span class="placeholder">input.mp4</span> -ss 00:02:00 -to 00:05:00 -c copy <span class="placeholder">clip.mp4</span></pre>
+
+<p><b>参数解释：</b></p>
+<ul>
+  <li><code>-ss</code> = 起始时间（可以写秒数 <code>30</code>，也可以写时间码 <code>00:00:30</code>）</li>
+  <li><code>-t</code> = 持续时间（截多久）</li>
+  <li><code>-to</code> = 截止时间（截到几分几秒）</li>
+  <li><code>-c copy</code> = <mark>不重新压缩</mark>，秒级完成（缺点：可能在起点偏差几秒）</li>
+</ul>
+
+<div class="tip">
+  <b>💡 想精确到秒？</b>把 <code>-c copy</code> 去掉，让它重新压缩（慢一点但准确）：
+<pre>ffmpeg -i <span class="placeholder">input.mp4</span> -ss 00:02:30 -t 00:01:00 -c:v libx264 -crf 23 -c:a aac <span class="placeholder">clip.mp4</span></pre>
+</div>
+
+<!-- ============================ -->
+<h2 id="sec5"><span class="num">5</span>进阶：更精细的压缩与切片</h2>
+
+<div class="tldr">
+  <b>这一章告诉你：</b>当第 4 章的"一行命令"满足不了你了，怎么精细控制。
+  普通用户可以跳过。
+</div>
+
+<h3>5.1 精确控制输出文件大小</h3>
+
+<p>想把 10 分钟视频压到正好 500MB？用<mark>码率（bitrate）</mark>压缩。</p>
+
+<p><b>计算公式：</b></p>
+<pre>视频码率 (kbps) = (目标大小 MB × 8192 ÷ 时长秒) - 音频码率
+例：10 分钟视频压到 500MB，音频 128k：
+码率 = (500 × 8192 ÷ 600) - 128 ≈ 6700 kbps</pre>
+
+<p><b>命令：</b></p>
+<pre>ffmpeg -i <span class="placeholder">input.mp4</span> -c:v libx264 -b:v 6700k -maxrate 7000k -bufsize 14000k -c:a aac -b:a 128k <span class="placeholder">output.mp4</span></pre>
+
+<h3>5.2 两遍编码（最优质量）</h3>
+
+<p>对画质和大小都有严格要求时使用，比单遍质量更高：</p>
+
+<pre><span class="comment"># 第一遍：分析（不输出文件）</span>
+ffmpeg -i <span class="placeholder">input.mp4</span> -c:v libx264 -b:v 6700k -pass 1 -an -f null /dev/null
+
+<span class="comment"># 第二遍：实际编码</span>
+ffmpeg -i <span class="placeholder">input.mp4</span> -c:v libx264 -b:v 6700k -pass 2 -c:a aac -b:a 128k <span class="placeholder">output.mp4</span></pre>
+
+<div class="note">
+  <b>📝 Windows 用户注意：</b>第一遍命令里的 <code>/dev/null</code> 改成 <code>NUL</code>。
+</div>
+
+<h3>5.3 HEVC（H.265）压缩 — 体积更小</h3>
+
+<p>同样画质下，HEVC 比 H.264 文件小 40-50%，但<mark>编码慢、部分老设备播不了</mark>：</p>
+
+<pre>ffmpeg -i <span class="placeholder">input.mp4</span> -c:v libx265 -crf 28 -preset medium -c:a aac -b:a 128k <span class="placeholder">output_hevc.mp4</span></pre>
+
+<h3>5.4 编码速度 preset 对照表</h3>
+
+<p><mark>preset 决定编码"快但糙"还是"慢但好"</mark>：</p>
+
+<table>
+  <tr><th>preset</th><th>速度</th><th>压缩效率</th><th>适合</th></tr>
+  <tr><td>ultrafast</td><td>极快</td><td>差</td><td>快速预览</td></tr>
+  <tr><td>veryfast</td><td>很快</td><td>一般</td><td>日常转换</td></tr>
+  <tr><td>fast</td><td>较快</td><td>较好</td><td>平衡</td></tr>
+  <tr><td><b>medium</b></td><td>中等</td><td>好</td><td><b>默认推荐</b></td></tr>
+  <tr><td>slow</td><td>较慢</td><td>很好</td><td>高质量存档</td></tr>
+  <tr><td>veryslow</td><td>极慢</td><td>最佳</td><td>专业制作</td></tr>
+</table>
+
+<h3>5.5 硬件加速（速度翻倍）</h3>
+
+<p>用电脑显卡加速编码，速度提升 5-20 倍：</p>
+
+<pre><span class="comment"># macOS（Apple Silicon / Intel + 独显）</span>
+ffmpeg -i <span class="placeholder">input.mov</span> -c:v h264_videotoolbox -b:v 5000k -c:a aac <span class="placeholder">output.mp4</span>
+
+<span class="comment"># Windows + NVIDIA 显卡</span>
+ffmpeg -i <span class="placeholder">input.mov</span> -c:v h264_nvenc -b:v 5000k -c:a aac <span class="placeholder">output.mp4</span></pre>
+
+<h3>5.6 多个视频合并成一个</h3>
+
+<ol>
+  <li>新建一个文本文件 <code>list.txt</code>，内容如下：
+<pre>file 'video1.mp4'
+file 'video2.mp4'
+file 'video3.mp4'</pre>
+  </li>
+  <li>执行合并（同样编码用流拷贝最快）：
+<pre>ffmpeg -f concat -safe 0 -i list.txt -c copy <span class="placeholder">merged.mp4</span></pre>
+  </li>
+  <li>不同编码的视频要重新编码：
+<pre>ffmpeg -f concat -safe 0 -i list.txt -c:v libx264 -crf 23 -c:a aac <span class="placeholder">merged.mp4</span></pre>
+  </li>
+</ol>
+
+<!-- ============================ -->
+<h2 id="sec6"><span class="num">6</span>翻车自救 FAQ</h2>
+
+<div class="tldr">
+  <b>这一章告诉你：</b>命令报错、装不上、转完变更大……这些情况怎么解决。
+</div>
+
+<h3>Q1: 命令报红一大堆错误，看不懂怎么办？</h3>
+<p>不要慌，<b>看最后 3 行就够了</b>。常见关键词：</p>
+<ul>
+  <li><code>No such file or directory</code> → <b>文件名写错了</b>，或当前目录不对（用 <code>ls</code>/<code>dir</code> 看看当前目录有没有这个文件）</li>
+  <li><code>Permission denied</code> → <b>没权限</b>，命令前面加 <code>sudo</code> 试试（macOS）</li>
+  <li><code>command not found</code> / <code>不是内部或外部命令</code> → <b>FFmpeg 没装好</b> 或 PATH 没生效，先关 Terminal 重新打开</li>
+  <li><code>Invalid data found</code> → <b>视频文件损坏</b> 或格式不对</li>
+</ul>
+
+<h3>Q2: 转换后文件反而变大了？</h3>
+<p>原视频如果是 ProRes 编码（专业相机/Mac 录屏常见），<code>-c copy</code> 不会缩小文件，必须重新编码：</p>
+<pre>ffmpeg -i <span class="placeholder">input.mov</span> -c:v libx264 -crf 23 -preset medium -c:a aac <span class="placeholder">output.mp4</span></pre>
+
+<h3>Q3: 转换后画质变差了？</h3>
+<p>说明 CRF 值太大。<b>CRF 数字越小画质越好</b>：</p>
+<ul>
+  <li>CRF 28 → 画质差，文件小</li>
+  <li>CRF 23 → 默认平衡（推荐）</li>
+  <li>CRF 18 → 高质量，文件大</li>
+  <li>CRF 0 → 完全无损，文件极大</li>
+</ul>
+
+<h3>Q4: 转换太慢，能加速吗？</h3>
+<p>三种加速方法：</p>
+<ol>
+  <li>用更快的 preset：把 <code>-preset medium</code> 改成 <code>-preset veryfast</code>（速度 3-5 倍，画质略差）</li>
+  <li>用硬件加速（见 5.5）：速度 5-20 倍</li>
+  <li>降低分辨率：加 <code>-vf scale=1280:-2</code>（缩到 720p，<code>-2</code> 表示自动算高度保持比例）</li>
+</ol>
+
+<h3>Q5: 提示 "moov atom not found" 怎么办？</h3>
+<p><mark>moov atom 是 MP4 的"目录索引"</mark>，缺失说明文件损坏或没写完整。</p>
+<ul>
+  <li>如果是录制中断/下载未完成 → 文件可能修不回，需要 <code>untrunc</code> 等专业工具</li>
+  <li>如果文件完整但索引在末尾（部分 MOV 格式）→ 试试：
+<pre>ffmpeg -i <span class="placeholder">input.mov</span> -c copy -movflags +faststart <span class="placeholder">output.mp4</span></pre>
+  </li>
+  <li>预防：以后录制 MP4 时用 <code>-movflags +faststart</code> 把索引放在文件开头</li>
+</ul>
+
+<h3>Q6: 怎么查看视频的编码信息？</h3>
+<pre><span class="comment"># 看用了什么编码</span>
+ffprobe -v error -show_entries stream=codec_name,codec_type <span class="placeholder">input.mov</span>
+
+<span class="comment"># 看视频时长</span>
+ffprobe -v error -show_entries format=duration <span class="placeholder">input.mov</span></pre>
+
+<h3>Q7: Windows 路径里的反斜杠老报错？</h3>
+<p>Windows 路径用<b>正斜杠 <code>/</code></b> 或<b>双引号包起来</b>都可以：</p>
+<pre><span class="comment"># 正斜杠（推荐）</span>
+ffmpeg -i "C:/Users/Videos/input.mov" -c copy output.mp4
+
+<span class="comment"># 反斜杠 + 双引号</span>
+ffmpeg -i "C:\Users\Videos\input.mov" -c copy output.mp4</pre>
+
+<h3>Q8: 装完 FFmpeg 提示 command not found?</h3>
+<ul>
+  <li><b>macOS：</b><br>
+    1. 完全关掉 Terminal，重新打开一个新窗口<br>
+    2. 还不行执行：<code>source ~/.zshrc</code> 或 <code>source ~/.bashrc</code><br>
+    3. Apple Silicon Mac 检查有没有做过 2.1 步骤 2（添加 brew 到 PATH）
+  </li>
+  <li><b>Windows：</b><br>
+    1. 完全关掉 CMD 窗口，重新打开一个<br>
+    2. 检查环境变量里 PATH 是不是写的 <code>C:\ffmpeg\bin</code>（注意有 <b>bin</b> 子目录）<br>
+    3. 检查 <code>C:\ffmpeg\bin\ffmpeg.exe</code> 这个文件是否真的存在
+  </li>
+</ul>
+
+<h3>Q9: 我真不想学命令行了，有别的办法吗？</h3>
+<p>有！推荐这几个图形界面工具：</p>
+<ul>
+  <li><b>HandBrake</b>（免费、跨平台）— 转码压缩首选 <a href="https://handbrake.fr/" target="_blank">handbrake.fr</a></li>
+  <li><b>剪映 / 必剪</b> — 适合简单剪辑和导出</li>
+  <li><b>格式工厂</b>（Windows）— 老牌免费转码工具</li>
+  <li><b>Shutter Encoder</b>（开源）— FFmpeg 的图形外壳，支持几乎所有功能</li>
+</ul>
+
+<!-- ============================ -->
+<h2 id="sec7"><span class="num">7</span>📋 一页速查卡（可打印）</h2>
+
+<div class="cheatsheet">
+<h3>FFmpeg 速查卡 — 复制即用</h3>
+
+<p><b>📌 验证已装好</b></p>
+<pre>ffmpeg -version</pre>
+
+<p><b>📌 切到视频所在目录</b></p>
+<pre>cd ~/Desktop          <span class="comment"># 切到桌面</span>
+cd ~/Downloads        <span class="comment"># 切到下载</span></pre>
+
+<p><b>📌 转格式（最快，秒级）</b></p>
+<pre>ffmpeg -i input.mov -c copy output.mp4</pre>
+
+<p><b>📌 压缩视频（推荐 CRF 28）</b></p>
+<pre>ffmpeg -i input.mp4 -c:v libx264 -crf 28 -preset medium -c:a aac -b:a 128k out.mp4</pre>
+
+<p><b>📌 截片段（30 秒 → 60 秒长度）</b></p>
+<pre>ffmpeg -i input.mp4 -ss 30 -t 60 -c copy clip.mp4</pre>
+
+<p><b>📌 iPhone 视频转兼容版</b></p>
+<pre>ffmpeg -i iphone.mov -c:v libx264 -crf 23 -c:a aac out.mp4</pre>
+
+<p><b>📌 多视频合并</b></p>
+<pre><span class="comment"># 先建 list.txt，每行写 file 'xxx.mp4'</span>
+ffmpeg -f concat -safe 0 -i list.txt -c copy merged.mp4</pre>
+
+<p><b>📌 看视频信息</b></p>
+<pre>ffprobe -v error -show_entries stream=codec_name,codec_type input.mp4</pre>
+
+<p style="margin-top:18px; color:#8a5a1f; font-size:13px;">
+💡 <b>记不住命令？</b>把这一页打印出来贴在工位旁边，或者收藏这份指南随时查。
+</p>
+</div>
+
+<hr>
+
+<p style="text-align:center; color:#8a9bad; font-size:13px; margin-top:40px;">
+— 本指南改编自《FFmpeg 视频操作指南》，专为零基础用户重写 —<br>
+有问题或发现错误，欢迎反馈
+</p>
+
+</div>
+</body>
+</html>
