@@ -263,38 +263,67 @@
     body { font-size: 11.5px; line-height: 1.65; }
     .container { padding: 0; max-width: 100%; }
 
-    /* 封面与目录独占一页 */
-    .cover { break-after: page; page-break-after: always; }
-    .toc   { break-after: page; page-break-after: always; }
-
-    /* 章节 h2 强制换页 + 标题不悬页底 */
-    h2 {
-      break-before: page; page-break-before: always;
+    /* 封面 + 目录合并到首页 */
+    .cover {
       break-after: avoid; page-break-after: avoid;
       break-inside: avoid; page-break-inside: avoid;
-      margin-top: 0;
+      margin-bottom: 6mm;
     }
-    /* 第 0 章紧接目录页，不再多翻一页 */
-    h2#sec0 { break-before: auto; page-break-before: auto; }
+    .toc {
+      break-before: avoid; page-break-before: avoid;
+      break-after: page;   page-break-after: always;
+      break-inside: avoid; page-break-inside: avoid;
+    }
+
+    /* 章节标题：不强制换页（避免大面积空白），仅防止标题孤立在页底 */
+    h2 {
+      break-before: auto; page-break-before: auto;
+      break-after: avoid; page-break-after: avoid;
+      break-inside: avoid; page-break-inside: avoid;
+      margin-top: 14mm;
+    }
+    /* 第一个章节标题紧接目录后，无需顶部留白 */
+    h2#sec0 { margin-top: 0; }
 
     h3, h4 {
       break-after: avoid; page-break-after: avoid;
       break-inside: avoid; page-break-inside: avoid;
     }
 
-    /* 原子块：禁止跨页 */
+    /* 段落：寡行/孤行控制 */
+    p, li { orphans: 3; widows: 3; }
+
+    /* 原子块：禁止跨页（注意：.cheatsheet 太长，单独处理，不在这里） */
     pre, .tip, .warn, .note, .step,
-    .cheatsheet {
+    blockquote, figure {
       break-inside: avoid; page-break-inside: avoid;
     }
 
-    /* 表格：行级 avoid，表头每页重复 */
-    table { break-inside: auto; font-size: 11px; }
+    /* 表格：整体优先不分页；过长允许 tr 级断开（不裂行） */
+    table {
+      break-inside: avoid; page-break-inside: avoid;
+      font-size: 11px;
+    }
     thead { display: table-header-group; }
     tbody tr { break-inside: avoid; page-break-inside: avoid; }
 
-    /* 速查卡独占一页 */
-    .cheatsheet { break-before: page; page-break-before: always; }
+    /* 速查卡：让标题与首段始终同页；不强制换页（避免前一页留白） */
+    h2#sec7 {
+      break-before: auto; page-break-before: auto;
+      break-after: avoid; page-break-after: avoid;
+    }
+    .cheatsheet {
+      break-before: avoid; page-break-before: avoid;
+      break-inside: auto;  page-break-inside: auto;
+    }
+    .cheatsheet > h3 { break-after: avoid; page-break-after: avoid; }
+    .cheatsheet > p { break-after: avoid; page-break-after: avoid; }
+    .cheatsheet > pre { break-before: avoid; page-break-before: avoid; break-inside: avoid; page-break-inside: avoid; }
+
+    /* 文末：紧凑收尾，避免溢出空白页 */
+    hr { display: none; }
+    .container > p:last-of-type { margin-top: 6mm !important; margin-bottom: 0 !important; }
+    .container { padding-bottom: 0 !important; }
 
     /* 链接打印不要下划线，但保留蓝色文字 */
     a { color: #1a3a5c; text-decoration: none; }
@@ -913,7 +942,7 @@ ffmpeg -f concat -safe 0 -i list.txt -c copy merged.mp4</pre>
 
 <hr>
 
-<p style="text-align:center; color:#8a9bad; font-size:13px; margin-top:40px;">
+<p style="text-align:center; color:#8a9bad; font-size:13px; margin-top:24px; margin-bottom:0;">
 — 本指南改编自《FFmpeg 视频操作指南》，专为零基础用户重写 —<br>
 有问题或发现错误，欢迎反馈
 </p>
